@@ -2745,7 +2745,6 @@ async function openOfferSheet() {
     return;
   }
   const unitTotal = groups.reduce((sum, group) => sum + group.units.length, 0);
-  const anyMulti = groups.some((group) => group.units.length > 1);
   closeSheet();
   const backdrop = document.createElement("div");
   backdrop.className = "sheet-backdrop";
@@ -2789,11 +2788,13 @@ async function openOfferSheet() {
       </div>`
     )
     .join("");
-  const currencyPicker = anyMulti
-    ? `<label class="field-label" for="offer-currency">Also show prices in (optional, multi-unit offers)</label>
+  // single and multi-unit offers alike can show the prices in one more currency
+  const currencies = offerOptions.currencies || [];
+  const currencyPicker = currencies.length
+    ? `<label class="field-label" for="offer-currency">Also show prices in (optional)</label>
        <select class="select" id="offer-currency">
          <option value="">Project currency only</option>
-         ${(offerOptions.currencies || []).map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join("")}
+         ${currencies.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join("")}
        </select>`
     : "";
   const pdfWord = groups.length === 1 ? "PDF" : groups.length + " PDFs";
@@ -2830,7 +2831,7 @@ async function openOfferSheet() {
           : " (" + (i + 1) + " of " + groups.length + ")";
       const request = {
         unitIds: group.units.map((u) => u.id),
-        currencyCode: group.units.length > 1 ? currencyCode : ""
+        currencyCode
       };
       try {
         step("Preparing" + label + "…");
@@ -3103,7 +3104,10 @@ async function renderDeal(token, params) {
              <a class="button-outline button-link below" href="#/request-share?deal=${esc(deal.id)}">Share Deal</a>
              <a class="button-outline button-link below" href="#/request-plan?deal=${esc(deal.id)}">Payment Plan Change</a>
              ${
-               deal.stage === "Booked"
+               deal.stage === "Booked" ||
+               (me &&
+                 me.canCancelDirectly &&
+                 ["Reserved", "Sold"].includes(deal.stage))
                  ? `<a class="button-outline button-link below button-reject" href="#/request-cancel?deal=${esc(deal.id)}">${me && me.canCancelDirectly ? "Cancel the Deal" : "Request Cancellation"}</a>`
                  : ""
              }
