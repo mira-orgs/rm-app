@@ -1083,7 +1083,11 @@ async function paymentPlanBox(deal, token) {
           .map(
             (line) => `
           <p class="kv">
-            <span>${esc(line.name)}${line.dueDate ? "<br /><small>" + esc(shortDate(line.dueDate)) + "</small>" : ""}</span>
+            <span>${esc(line.name)}${
+              line.handover
+                ? ` <span class="pill pill-warn">Handover</span>`
+                : ""
+            }${line.dueDate ? "<br /><small>" + esc(shortDate(line.dueDate)) + "</small>" : ""}</span>
             <b>${esc(line.amount == null ? "—" : money(line.amount, plan.currencyCode))}<br /><small>${esc(
               line.status || ""
             )}${
