@@ -2664,7 +2664,7 @@ async function renderDealsBoard(token, params) {
     ${team ? memberSelect(teamInfoNow, owner) : ""}
     ${
       !team && canCreateEoi()
-        ? `<a class="button-primary button-link" href="#/eoi-new">New EOI</a>`
+        ? `<a class="button-primary button-link deals-new-eoi" href="#/eoi-new">New EOI</a>`
         : ""
     }
     <input class="search" id="search" type="search" placeholder="Search client or unit" value="${esc(search)}" />
@@ -2852,7 +2852,7 @@ function renderDeals(token, params) {
   shell(
     "My Deals",
     `${dealsTop("mine", "list")}
-     ${canCreateEoi() ? `<a class="button-primary button-link" href="#/eoi-new">New EOI</a>` : ""}
+     ${canCreateEoi() ? `<a class="button-primary button-link deals-new-eoi" href="#/eoi-new">New EOI</a>` : ""}
      ${chips(DEAL_STEPS, step, "step")}
      <input class="search" id="search" type="search" placeholder="Search client or unit" value="${esc(search)}" />
      <div class="list" id="list"></div>`,
